@@ -153,10 +153,13 @@ public class Main {
         lasPalmas.start();
         helsinki.start();
 
+        boolean firstFrame = true;
         while (lasPalmas.isAlive() || helsinki.isAlive()) {
-            System.out.println(showProgress(
+            draw(showProgress(
                     lasPalmas.getCity(), lasPalmas.checked, lasPalmasSource.size(), lasPalmas.runningAverage,
-                    helsinki.getCity(), helsinki.checked, helsinkiSource.size(), helsinki.runningAverage));
+                    helsinki.getCity(), helsinki.checked, helsinkiSource.size(), helsinki.runningAverage),
+                    firstFrame);
+            firstFrame = false;
             Thread.sleep(redrawDelayMillis);
         }
 
@@ -166,8 +169,30 @@ public class Main {
         String finalFrame = showProgress(
                 lasPalmas.getCity(), lasPalmas.checked, lasPalmasSource.size(), lasPalmas.average(),
                 helsinki.getCity(), helsinki.checked, helsinkiSource.size(), helsinki.average());
-        System.out.println(finalFrame);
+        draw(finalFrame, firstFrame);
         return finalFrame;
+    }
+
+    /**
+     * Prints a two-line frame in place. Every frame after the first moves the
+     * cursor up two lines with the ANSI code {@code ESC[2A} and overwrites the
+     * previous frame, so the chart stays on the same two rows instead of
+     * scrolling.
+     *
+     * @param frame      the two lines from {@link #showProgress}
+     * @param firstFrame {@code true} for the first frame, which is printed
+     *                   without moving the cursor up
+     */
+    private static void draw(String frame, boolean firstFrame) {
+        StringBuilder out = new StringBuilder();
+        if (!firstFrame) {
+            out.append("\033[2A\r");
+        }
+        for (String line : frame.split("\n")) {
+            out.append(line).append("\033[K\n");
+        }
+        System.out.print(out);
+        System.out.flush();
     }
 
     /**
